@@ -1,0 +1,47 @@
+# Custos — игнор для рабочего дерева
+# (ревизия 14.12.2026)
+
+# Бинарники сборки
+/custos
+/custos.exe
+/custos_win.exe
+/custos_node0.exe
+
+# Секреты и ключи (НИКОГДА не коммитить)
+*.key
+custos_node.key
+custos_machine.key
+custos_human.key
+*_key.pem
+ca_key.pem
+server_key.pem
+tls_key.pem
+*.srl
+*.csr
+
+# Резервные копии и черновики
+*.bak
+*.bak2
+*.bak3
+*.new
+
+# Логи и телеметрия
+*.log
+monitor.jsonl
+monitor.jsonl.bak
+selftest_logs/
+
+# Хранилище фрагментов (генерируется прогонами)
+fragments/
+
+# Тестовые данные
+*.bin
+battle_*.txt
+test-upload.txt
+
+# Python-кэш
+__pycache__/
+*.pyc
+
+# Архив ревизии (локальный, не для репозитория)
+архив_2026-12-14/
