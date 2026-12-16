@@ -1,11 +1,13 @@
 # Custos — игнор для рабочего дерева
-# (ревизия 14.12.2026)
+# (ревизия 14.12.2026, объединено с Go-шаблоном GitHub)
 
 # Бинарники сборки
 /custos
 /custos.exe
 /custos_win.exe
 /custos_node0.exe
+custos_mac
+*.test
 
 # Секреты и ключи (НИКОГДА не коммитить)
 *.key
@@ -18,6 +20,11 @@ server_key.pem
 tls_key.pem
 *.srl
 *.csr
+.env
+
+# Конфиги с реальными узлами и bootstrap
+custos_config.json
+bootstraps.json
 
 # Резервные копии и черновики
 *.bak
@@ -43,5 +50,30 @@ test-upload.txt
 __pycache__/
 *.pyc
 
+# Go: coverage и workspace (из шаблона GitHub)
+*.out
+coverage.html
+coverage.txt
+coverage.xml
+*.coverprofile
+profile.cov
+go.work
+go.work.sum
+
+# macOS и редакторы
+.DS_Store
+.idea/
+.vscode/
+
+# Картинки и фото (в репо — только код)
+*.jpg
+*.jpeg
+*.png
+*.tif
+
+# Живой тест кросс-аудита с реальными адресами
+crossaudit_live_test.sh
+
 # Архив ревизии (локальный, не для репозитория)
 архив_2026-12-14/
+
