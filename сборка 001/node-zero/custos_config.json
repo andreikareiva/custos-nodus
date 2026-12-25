@@ -1,0 +1,26 @@
+{
+  "storage_path": "./storage",
+  "max_storage_mb": 8192,
+  "port": 7501,
+  "mode": "private",
+  "node_id": "node-zero",
+  "trusted_nodes": ["node-zero"],
+  "allowed_hosts": ["*"],
+  "bind_host": "",
+  "public_addr": "91.233.44.140:7501",
+
+  "demo_mode": true,
+  "require_owner_sign": false,
+  "key_mode": "card",
+  "cipher": "aes-256-gcm",
+
+  "node_policy": {
+    "no_execute": true,
+    "no_modify": true,
+    "read_only_store": true,
+    "metadata_ui_only": true,
+    "no_exec_perms": true,
+    "read_only_mount": true,
+    "no_demo_bypass": false
+  }
+}
