@@ -1,0 +1,26 @@
+# custos demo v0.0.1 — systemd-юнит для node-zero на Debian.
+#
+# Установка (пример: код в /opt/custos/сборка 001):
+#   sudo cp custos-node-zero.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now custos-node-zero
+#   systemctl status custos-node-zero
+#   journalctl -u custos-node-zero -f
+#
+# ВНИМАНИЕ: демо-режим — без ключей, не для боя. Порт 7501 открыть в firewall:
+#   sudo ufw allow 7501/tcp
+[Unit]
+Description=Custos demo node-zero (v0.0.1, Debian)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=CUSTOS_DEMO=1
+WorkingDirectory=/opt/custos/сборка 001/node-zero
+ExecStart=/opt/custos/сборка 001/debian/custos_demo_linux_amd64 serve
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

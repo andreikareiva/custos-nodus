@@ -15,37 +15,41 @@
 ├── mac/      custos_demo_mac_arm64           (macOS Apple Silicon)
 │             custos_demo_mac_amd64           (macOS Intel)
 ├── debian/   custos_demo_linux_amd64         (Debian/Ubuntu Linux x86-64)
-├── node-zero/                                узел-ноль (белый IP 91.233.44.140)
+├── node-zero/                                узел-ноль (Debian, белый IP 91.233.44.140)
 │   ├── custos_config.json                    конфиг: private, порт 7501
+│   ├── run-node-zero.sh                      запуск node-zero (Debian)
+│   ├── custos-node-zero.service              systemd-юнит (автозапуск)
 │   ├── trust-pending.sh / trust-pending.ps1  допустить всех аттестованных в белый список
 ├── tester/                                   всё для тестировщика
 │   ├── bruteforce.sh / bruteforce.ps1        брутфорс: N узлов на одной машине
 │   ├── run-node.sh  / run-node.ps1           запуск одного узла
 │   ├── attest-all.sh / attest-all.ps1        аттестовать все узлы к node-zero
 │   └── custos_config.template.json           шаблон конфига тестировщика
-└── README.md
+└── README.md, УСТАНОВКА.md
 ```
 
 Все узлы — **demo-режим** (`demo_mode: true`, `no_demo_bypass: false`), ключей нет.
 
-## node-zero (белый IP 91.233.44.140)
+## node-zero (Debian, белый IP 91.233.44.140)
 
-Узел-ноль слушает **все интерфейсы** на порту **7501**, режим **`private`** — принимает
-**только узлы из белого списка** (`trusted_nodes`). Список наполняется через
-**attest → trust** (см. ниже). Порядок работы:
+Узел-ноль живёт на **Debian**, слушает **все интерфейсы** на порту **7501**, режим
+**`private`** — принимает **только узлы из белого списка** (`trusted_nodes`). Список
+наполняется через **attest → trust** (см. ниже).
 
 ```bash
-# Linux/macOS — на машине с белым IP, в каталоге node-zero
-CUSTOS_DEMO=1 ../debian/custos_demo_linux_amd64 serve   # или ../mac/custos_demo_mac_arm64
-```
-
-```powershell
-# Windows
+# на машине node-zero (Debian)
 cd node-zero
-$env:CUSTOS_DEMO="1"; ..\windows\custos_demo.exe serve
+chmod +x ../debian/custos_demo_linux_amd64 run-node-zero.sh
+./run-node-zero.sh                 # = CUSTOS_DEMO=1 ../debian/custos_demo_linux_amd64 serve
+sudo ufw allow 7501/tcp            # открыть порт
 ```
 
-Порт **7501/TCP** должен быть открыт в firewall/облачной панели.
+Автозапуск (systemd):
+```bash
+sudo cp custos-node-zero.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now custos-node-zero
+journalctl -u custos-node-zero -f
+```
 
 ## Полный цикл демо: брутфорс узлов → attest → trust
 
@@ -65,19 +69,13 @@ powershell -ExecutionPolicy Bypass -File .\bruteforce.ps1 -Bin ..\windows\custos
 powershell -ExecutionPolicy Bypass -File .\attest-all.ps1 -Bin ..\windows\custos_demo.exe
 ```
 
-**2. Владелец node-zero** допускает аттестованных:
+**2. Владелец node-zero (Debian)** допускает аттестованных:
 
 ```bash
 cd node-zero
 CUSTOS_DEMO=1 ../debian/custos_demo_linux_amd64 pending        # посмотреть ожидающих
 ./trust-pending.sh ../debian/custos_demo_linux_amd64          # допустить всех сразу
 # или точечно: CUSTOS_DEMO=1 ../debian/custos_demo_linux_amd64 trust tester-1
-```
-
-```powershell
-cd node-zero
-..\windows\custos_demo.exe pending
-powershell -ExecutionPolicy Bypass -File .\trust-pending.ps1 -Bin ..\windows\custos_demo.exe
 ```
 
 После `trust` узлы попадают в `trusted_nodes` и **принимаются сразу, без рестарта**
@@ -95,6 +93,7 @@ export CUSTOS_DEMO=1
 
 Остановить все узлы:
 - macOS/Debian: `pkill -f custos_demo`
+- node-zero на Debian (systemd): `sudo systemctl stop custos-node-zero`
 - Windows: `Get-Process custos_demo | Stop-Process -Force`
 
 ## Как это устроено (важно понимать)
